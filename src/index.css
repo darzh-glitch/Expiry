@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom animations for professional pink theme */
+@keyframes pulse-pink {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(236, 72, 153, 0);
+  }
+}
+
+@keyframes glow-pink {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(236, 72, 153, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(236, 72, 153, 0.8), 0 0 30px rgba(236, 72, 153, 0.6);
+  }
+}
+
+.animate-pulse-pink {
+  animation: pulse-pink 2s infinite;
+}
+
+.animate-glow-pink {
+  animation: glow-pink 3s ease-in-out infinite;
+}
+
+/* Smooth transitions for all elements */
+* {
+  transition: all 0.3s ease;
+}
+
+/* Professional gradient backgrounds */
+.bg-gradient-pink {
+  background: linear-gradient(135deg, #fce7f3 0%, #fdf2f8 25%, #fce7f3 50%, #fdf2f8 75%, #fce7f3 100%);
+}
+
+.bg-gradient-pink-dark {
+  background: linear-gradient(135deg, #db2777 0%, #be185d 50%, #9d174d 100%);
+}
+
+/* Responsive layout adjustments for mobile and desktop */
+@media (max-width: 640px) {
+  /* Stack main container vertically and add padding */
+  .main-container {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  /* Adjust header and nav for mobile */
+  header, nav {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Make buttons full width and spaced */
+  button, .btn {
+    width: 100%;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Adjust form inputs to full width */
+  input, select, textarea {
+    width: 100%;
+  }
+
+  /* Adjust margins for better spacing */
+  .content-section {
+    margin-top: 1rem;
+  }
+}
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.main-container {
+  /* Ensures content won’t go under status bar or notch */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+@media (min-width: 641px) {
+  /* Desktop layout: horizontal flex for main container */
+  .main-container {
+    display: flex;
+    flex-direction: row;
+    padding: 2rem 4rem;
+  }
+
+  /* Header and nav inline */
+  header, nav {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  /* Buttons inline with margin */
+  button, .btn {
+    width: auto;
+    margin: 0 0.5rem;
+  }
+
+  /* Form inputs normal width */
+  input, select, textarea {
+    width: auto;
+  }
+
+  /* Content section margin reset */
+  .content-section {
+    margin-top: 0;
+  }
+}
