@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
 
-export const generateQRCode = async (medicineId: string): Promise<string> => {
-  const qrData = `MEDI_TRACK_${JSON.stringify({ medicineId })}`;
+export const generateQRCode = async (productId: string): Promise<string> => {
+  const qrData = `PROD_TRACK_${JSON.stringify({ productId })}`;
   try {
     const dataUrl = await QRCode.toDataURL(qrData, {
       width: 300,
@@ -18,12 +18,12 @@ export const generateQRCode = async (medicineId: string): Promise<string> => {
   }
 };
 
-export const parseQRData = (qrString: string): { medicineId: string } | null => {
+export const parseQRData = (qrString: string): { productId: string } | null => {
   try {
-    if (!qrString.startsWith('MEDI_TRACK_')) {
+    if (!qrString.startsWith('PROD_TRACK_')) {
       return null;
     }
-    const jsonPart = qrString.replace('MEDI_TRACK_', '');
+    const jsonPart = qrString.replace('PROD_TRACK_', '');
     const parsed = JSON.parse(jsonPart);
     return parsed;
   } catch (error) {

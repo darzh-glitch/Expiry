@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { Medicine } from '../types';
-import { getMedicines } from '../utils/storage';
+import { Product } from '../types';
+import { getProducts } from '../utils/storage';
 import { calculateTimeRemaining, getExpiryStatus, getExpiryColor } from '../utils/expiry';
 import { Activity, LogOut, QrCode, Pill, Menu as MenuIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function TrackerDashboard(): JSX.Element {
   const { user, logout } = useAuth();
-  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [, setTick] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -16,7 +16,7 @@ export default function TrackerDashboard(): JSX.Element {
 
   useEffect(() => {
     if (user) {
-      loadMedicines();
+      loadProducts();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
@@ -37,10 +37,10 @@ export default function TrackerDashboard(): JSX.Element {
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
-  const loadMedicines = () => {
+  const loadProducts = () => {
     if (!user) return;
-    const userMedicines = getMedicines(user.id);
-    setMedicines(userMedicines);
+    const userProducts = getProducts(user.id);
+    setProducts(userProducts);
   };
 
   const formatTimeRemaining = (expiryDate: string) => {
@@ -143,15 +143,15 @@ export default function TrackerDashboard(): JSX.Element {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900">Your Medicine Inventory</h2>
+          <h2 className="text-2xl font-bold text-gray-900">Your Product Inventory</h2>
           <p className="text-gray-600 mt-1">Track expiry dates in real-time</p>
         </div>
 
-        {medicines.length === 0 ? (
+        {products.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-xl shadow-sm border border-gray-200">
             <Activity className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No medicines tracked</h3>
-            <p className="text-gray-600 mb-6">Scan a QR code or create a medicine to get started</p>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">No products tracked</h3>
+            <p className="text-gray-600 mb-6">Scan a QR code or create a product to get started</p>
             <div className="flex justify-center space-x-4">
               <Link
                 to="/tracker/scanner"
@@ -165,27 +165,27 @@ export default function TrackerDashboard(): JSX.Element {
                 className="flex items-center space-x-2 px-6 py-3 border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
               >
                 <Pill className="w-5 h-5" />
-                <span>Create Medicine</span>
+                <span>Create Product</span>
               </Link>
             </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr items-stretch">
-            {medicines.map((medicine) => {
-              const status = getExpiryStatus(medicine.expiryDate);
+            {products.map((product) => {
+              const status = getExpiryStatus(product.expiryDate);
               const colorClass = getExpiryColor(status);
 
               return (
                 <div
-                  key={medicine.id}
+                  key={product.id}
                   className={`flex flex-col h-full bg-white rounded-xl shadow-lg p-6 border-2 ${colorClass} hover:shadow-xl transition-all`}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-lg font-semibold text-gray-900 truncate" title={medicine.name}>
-                        {medicine.name}
+                      <h3 className="text-lg font-semibold text-gray-900 truncate" title={product.name}>
+                        {product.name}
                       </h3>
-                      <p className="text-sm text-gray-600 truncate">Expires: {new Date(medicine.expiryDate).toLocaleDateString()}</p>
+                      <p className="text-sm text-gray-600 truncate">Expires: {new Date(product.expiryDate).toLocaleDateString()}</p>
                     </div>
 
                     <div
@@ -203,13 +203,13 @@ export default function TrackerDashboard(): JSX.Element {
 
                   <div className="bg-gray-50 rounded-lg p-4 mb-4 text-center">
                     <div className="text-2xl font-bold text-gray-900 mb-1 whitespace-nowrap overflow-hidden text-ellipsis">
-                      {formatTimeRemaining(medicine.expiryDate)}
+                      {formatTimeRemaining(product.expiryDate)}
                     </div>
-                    <div className="text-xs text-gray-600">{status === 'expired' ? 'This medicine has expired' : 'Time remaining'}</div>
+                    <div className="text-xs text-gray-600">{status === 'expired' ? 'This product has expired' : 'Time remaining'}</div>
                   </div>
 
                   <div className="flex items-center justify-between text-xs text-gray-500 mt-auto">
-                    <span className="truncate">Added: {new Date(medicine.createdAt).toLocaleDateString()}</span>
+                    <span className="truncate">Added: {new Date(product.createdAt).toLocaleDateString()}</span>
                   </div>
                 </div>
               );

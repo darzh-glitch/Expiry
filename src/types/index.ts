@@ -6,7 +6,7 @@ export interface User {
   createdAt: string;
 }
 
-export interface Medicine {
+export interface Product {
   id: string;
   userId: string;
   name: string;

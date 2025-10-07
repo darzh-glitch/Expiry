@@ -1,38 +1,38 @@
-import { Medicine } from '../types';
+import { Product } from '../types';
 
-const MEDICINES_KEY = 'medicines';
+const PRODUCTS_KEY = 'products';
 
-export const getMedicines = (userId: string): Medicine[] => {
-  const allMedicines: Medicine[] = JSON.parse(localStorage.getItem(MEDICINES_KEY) || '[]');
-  return allMedicines.filter(m => m.userId === userId);
+export const getProducts = (userId: string): Product[] => {
+  const allProducts: Product[] = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
+  return allProducts.filter(p => p.userId === userId);
 };
 
-export const getAllMedicines = (): Medicine[] => {
-  return JSON.parse(localStorage.getItem(MEDICINES_KEY) || '[]');
+export const getAllProducts = (): Product[] => {
+  return JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
 };
 
-export const getMedicineById = (medicineId: string): Medicine | null => {
-  const allMedicines = getAllMedicines();
-  return allMedicines.find(m => m.id === medicineId) || null;
+export const getProductById = (productId: string): Product | null => {
+  const allProducts = getAllProducts();
+  return allProducts.find(p => p.id === productId) || null;
 };
 
-export const addMedicine = (medicine: Medicine): void => {
-  const allMedicines = getAllMedicines();
-  allMedicines.push(medicine);
-  localStorage.setItem(MEDICINES_KEY, JSON.stringify(allMedicines));
+export const addProduct = (product: Product): void => {
+  const allProducts = getAllProducts();
+  allProducts.push(product);
+  localStorage.setItem(PRODUCTS_KEY, JSON.stringify(allProducts));
 };
 
-export const updateMedicine = (medicineId: string, updates: Partial<Medicine>): void => {
-  const allMedicines = getAllMedicines();
-  const index = allMedicines.findIndex(m => m.id === medicineId);
+export const updateProduct = (productId: string, updates: Partial<Product>): void => {
+  const allProducts = getAllProducts();
+  const index = allProducts.findIndex(p => p.id === productId);
   if (index !== -1) {
-    allMedicines[index] = { ...allMedicines[index], ...updates };
-    localStorage.setItem(MEDICINES_KEY, JSON.stringify(allMedicines));
+    allProducts[index] = { ...allProducts[index], ...updates };
+    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(allProducts));
   }
 };
 
-export const deleteMedicine = (medicineId: string): void => {
-  const allMedicines = getAllMedicines();
-  const filtered = allMedicines.filter(m => m.id !== medicineId);
-  localStorage.setItem(MEDICINES_KEY, JSON.stringify(filtered));
+export const deleteProduct = (productId: string): void => {
+  const allProducts = getAllProducts();
+  const filtered = allProducts.filter(p => p.id !== productId);
+  localStorage.setItem(PRODUCTS_KEY, JSON.stringify(filtered));
 };

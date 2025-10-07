@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { getMedicineById } from '../utils/storage';
+import { getProductById } from '../utils/storage';
 import { parseQRData } from '../utils/qrCode';
 import { QrCode, CheckCircle, XCircle, ArrowLeft } from 'lucide-react';
 
@@ -13,7 +13,7 @@ export const Scanner = () => {
   const [result, setResult] = useState<{
     success: boolean;
     message: string;
-    medicineName?: string;
+    productName?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -52,33 +52,33 @@ export const Scanner = () => {
       if (!parsedData) {
         setResult({
           success: false,
-          message: 'Invalid QR code. This is not a MediTag QR code.'
+          message: 'Invalid QR code. This is not an ExpiryTracker QR code.'
         });
         return;
       }
 
-      const medicine = getMedicineById(parsedData.medicineId);
+      const product = getProductById(parsedData.productId);
 
-      if (!medicine) {
+      if (!product) {
         setResult({
           success: false,
-          message: 'Medicine not found. This QR code may be invalid.'
+          message: 'Product not found. This QR code may be invalid.'
         });
         return;
       }
 
-      if (medicine.userId !== user?.id) {
+      if (product.userId !== user?.id) {
         setResult({
           success: false,
-          message: 'Unauthorized. This medicine belongs to another user.'
+          message: 'Unauthorized. This product belongs to another user.'
         });
         return;
       }
 
       setResult({
         success: true,
-        message: 'Medicine verified successfully!',
-        medicineName: medicine.name
+        message: 'Product verified successfully!',
+        productName: product.name
       });
     };
 
@@ -122,7 +122,7 @@ export const Scanner = () => {
             <QrCode className="w-8 h-8 text-pink-600" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">QR Code Scanner</h1>
-          <p className="text-gray-600">Scan your MediTag QR codes</p>
+          <p className="text-gray-600">Scan your ExpiryTracker QR codes</p>
         </div>
 
         {!result ? (
@@ -144,8 +144,8 @@ export const Scanner = () => {
                   </div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">Success!</h2>
                   <p className="text-gray-600 mb-2">{result.message}</p>
-                  {result.medicineName && (
-                    <p className="text-lg font-semibold text-pink-600 mb-6">{result.medicineName}</p>
+                  {result.productName && (
+                    <p className="text-lg font-semibold text-pink-600 mb-6">{result.productName}</p>
                   )}
                 </>
               ) : (
@@ -193,7 +193,7 @@ export const Scanner = () => {
             </li>
             <li className="flex items-start">
               <span className="font-semibold text-teal-600 mr-2">4.</span>
-              <span>Only your own MediTag QR codes will be accepted</span>
+              <span>Only your own ExpiryTracker QR codes will be accepted</span>
             </li>
           </ul>
         </div>

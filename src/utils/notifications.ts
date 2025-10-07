@@ -1,6 +1,6 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { getMedicines } from './storage';
-import { Medicine } from '../types';
+import { getProducts } from './storage';
+import { Product } from '../types';
 
 export const requestNotificationPermissions = async (): Promise<boolean> => {
   try {
@@ -17,11 +17,11 @@ export const scheduleExpiryNotifications = async (userId: string) => {
     // Cancel existing notifications first
     await LocalNotifications.cancel({ notifications: [] });
 
-    const medicines = getMedicines(userId);
+    const products = getProducts(userId);
     const notifications: any[] = [];
 
-    medicines.forEach((medicine: Medicine, index: number) => {
-      const expiryDate = new Date(medicine.expiryDate);
+    products.forEach((product: Product, index: number) => {
+      const expiryDate = new Date(product.expiryDate);
       const now = new Date();
 
       if (expiryDate > now) {
@@ -31,14 +31,14 @@ export const scheduleExpiryNotifications = async (userId: string) => {
         if (daysUntilExpiry > 7) {
           const sevenDaysBefore = new Date(expiryDate.getTime() - 7 * 24 * 60 * 60 * 1000);
           notifications.push({
-            id: parseInt(`${medicine.id}7`),
-            title: 'Medicine Expiring Soon',
-            body: `${medicine.name} expires in 7 days`,
+            id: parseInt(`${product.id}7`),
+            title: 'Product Expiring Soon',
+            body: `${product.name} expires in 7 days`,
             schedule: { at: sevenDaysBefore },
             sound: 'default',
             attachments: [],
             actionTypeId: '',
-            extra: { medicineId: medicine.id }
+            extra: { productId: product.id }
           });
         }
 
@@ -46,27 +46,27 @@ export const scheduleExpiryNotifications = async (userId: string) => {
         if (daysUntilExpiry > 1) {
           const oneDayBefore = new Date(expiryDate.getTime() - 24 * 60 * 60 * 1000);
           notifications.push({
-            id: parseInt(`${medicine.id}1`),
-            title: 'Medicine Expiring Tomorrow',
-            body: `${medicine.name} expires tomorrow`,
+            id: parseInt(`${product.id}1`),
+            title: 'Product Expiring Tomorrow',
+            body: `${product.name} expires tomorrow`,
             schedule: { at: oneDayBefore },
             sound: 'default',
             attachments: [],
             actionTypeId: '',
-            extra: { medicineId: medicine.id }
+            extra: { productId: product.id }
           });
         }
 
         // Schedule notification on expiry day
         notifications.push({
-          id: parseInt(`${medicine.id}0`),
-          title: 'Medicine Expired',
-          body: `${medicine.name} has expired`,
+          id: parseInt(`${product.id}0`),
+          title: 'Product Expired',
+          body: `${product.name} has expired`,
           schedule: { at: expiryDate },
           sound: 'default',
           attachments: [],
           actionTypeId: '',
-          extra: { medicineId: medicine.id }
+          extra: { productId: product.id }
         });
       }
     });

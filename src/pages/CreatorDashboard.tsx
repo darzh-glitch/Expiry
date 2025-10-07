@@ -1,16 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { Medicine } from '../types';
-import { getMedicines, addMedicine, deleteMedicine } from '../utils/storage';
+import { Product } from '../types';
+import { getProducts, addProduct, deleteProduct } from '../utils/storage';
 import { generateQRCode } from '../utils/qrCode';
 import { Pill, Plus, LogOut, Download, Trash2, QrCode, Menu as MenuIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function CreatorDashboard(): JSX.Element {
   const { user, logout } = useAuth();
-  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [showForm, setShowForm] = useState(false);
-  const [medicineName, setMedicineName] = useState('');
+  const [productName, setProductName] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
   const [loading, setLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -18,7 +18,7 @@ export default function CreatorDashboard(): JSX.Element {
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    if (user) loadMedicines();
+    if (user) loadProducts();
   }, [user]);
 
   useEffect(() => {
@@ -31,10 +31,10 @@ export default function CreatorDashboard(): JSX.Element {
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
-  const loadMedicines = () => {
+  const loadProducts = () => {
     if (!user) return;
-    const userMedicines = getMedicines(user.id);
-    setMedicines(userMedicines);
+    const userProducts = getProducts(user.id);
+    setProducts(userProducts);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,49 +42,49 @@ export default function CreatorDashboard(): JSX.Element {
     if (!user) return;
     setLoading(true);
     try {
-      const medicineId = crypto.randomUUID();
-      const qrImage = await generateQRCode(medicineId);
-      const newMedicine: Medicine = {
-        id: medicineId,
+      const productId = crypto.randomUUID();
+      const qrImage = await generateQRCode(productId);
+      const newProduct: Product = {
+        id: productId,
         userId: user.id,
-        name: medicineName,
+        name: productName,
         expiryDate,
         qrData: qrImage,
         createdAt: new Date().toISOString(),
       };
-      addMedicine(newMedicine);
-      loadMedicines();
-      setMedicineName('');
+      addProduct(newProduct);
+      loadProducts();
+      setProductName('');
       setExpiryDate('');
       setShowForm(false);
     } catch (err) {
-      console.error('Error creating medicine:', err);
+      console.error('Error creating product:', err);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDelete = (medicineId: string) => {
-    if (window.confirm('Are you sure you want to delete this medicine?')) {
-      deleteMedicine(medicineId);
-      loadMedicines();
+  const handleDelete = (productId: string) => {
+    if (window.confirm('Are you sure you want to delete this product?')) {
+      deleteProduct(productId);
+      loadProducts();
     }
   };
 
-  const handleDownload = (medicine: Medicine) => {
+  const handleDownload = (product: Product) => {
     const link = document.createElement('a');
-    link.href = medicine.qrData;
-    link.download = `${medicine.name}-qr.png`;
+    link.href = product.qrData;
+    link.download = `${product.name}-qr.png`;
     link.click();
   };
 
-  const handlePrint = (medicine: Medicine) => {
+  const handlePrint = (product: Product) => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
     printWindow.document.write(`
       <html>
         <head>
-          <title>Print QR Code - ${medicine.name}</title>
+          <title>Print QR Code - ${product.name}</title>
           <style>
             body { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; font-family:Arial,sans-serif; margin:0; padding:20px; }
             h1 { margin-bottom:10px; }
@@ -93,9 +93,9 @@ export default function CreatorDashboard(): JSX.Element {
           </style>
         </head>
         <body>
-          <h1>${medicine.name}</h1>
-          <p>Expiry Date: ${new Date(medicine.expiryDate).toLocaleDateString()}</p>
-          <img src="${medicine.qrData}" alt="QR Code" />
+          <h1>${product.name}</h1>
+          <p>Expiry Date: ${new Date(product.expiryDate).toLocaleDateString()}</p>
+          <img src="${product.qrData}" alt="QR Code" />
         </body>
       </html>
     `);
@@ -113,7 +113,7 @@ export default function CreatorDashboard(): JSX.Element {
                 <Pill className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">MediTag Creator</h1>
+                <h1 className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">ExpiryTracker Creator</h1>
                 <p className="text-xs text-gray-600 truncate">Welcome, {user?.fullName}</p>
               </div>
             </div>
@@ -173,29 +173,29 @@ export default function CreatorDashboard(): JSX.Element {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-2xl font-bold text-gray-900">Your Medicines</h2>
+          <h2 className="text-2xl font-bold text-gray-900">Your Products</h2>
           <button
             onClick={() => setShowForm(!showForm)}
             className="flex items-center space-x-2 px-6 py-3 bg-pink-600 hover:bg-pink-700 text-white rounded-lg transition-colors shadow-sm"
           >
             <Plus className="w-5 h-5" />
-            <span>Add Medicine</span>
+            <span>Add Product</span>
           </button>
         </div>
 
         {showForm && (
           <div className="bg-white rounded-xl shadow-lg p-6 mb-8 border border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Add New Medicine</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Add New Product</h3>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="medicineName" className="block text-sm font-medium text-gray-700 mb-2">Medicine Name</label>
+                <label htmlFor="productName" className="block text-sm font-medium text-gray-700 mb-2">Product Name</label>
                 <input
-                  id="medicineName"
+                  id="productName"
                   type="text"
-                  value={medicineName}
-                  onChange={(e) => setMedicineName(e.target.value)}
+                  value={productName}
+                  onChange={(e) => setProductName(e.target.value)}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-                  placeholder="e.g., Aspirin"
+                  placeholder="e.g., Milk"
                   required
                 />
               </div>
@@ -233,39 +233,39 @@ export default function CreatorDashboard(): JSX.Element {
           </div>
         )}
 
-        {medicines.length === 0 ? (
+        {products.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-xl shadow-sm border border-gray-200">
             <Pill className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No medicines yet</h3>
-            <p className="text-gray-600">Create your first medicine QR code to get started</p>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">No products yet</h3>
+            <p className="text-gray-600">Create your first product QR code to get started</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr items-stretch">
-            {medicines.map((medicine) => (
-              <div key={medicine.id} className="flex flex-col h-full bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-shadow">
+            {products.map((product) => (
+              <div key={product.id} className="flex flex-col h-full bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-shadow">
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-lg font-semibold text-gray-900 truncate">{medicine.name}</h3>
-                    <p className="text-sm text-gray-600 truncate">Expires: {new Date(medicine.expiryDate).toLocaleDateString()}</p>
+                    <h3 className="text-lg font-semibold text-gray-900 truncate">{product.name}</h3>
+                    <p className="text-sm text-gray-600 truncate">Expires: {new Date(product.expiryDate).toLocaleDateString()}</p>
                   </div>
-                  <button onClick={() => handleDelete(medicine.id)} className="text-red-500 hover:text-red-700 flex-shrink-0">
+                  <button onClick={() => handleDelete(product.id)} className="text-red-500 hover:text-red-700 flex-shrink-0">
                     <Trash2 className="w-5 h-5" />
                   </button>
                 </div>
 
                 <div className="bg-gray-50 rounded-lg p-4 mb-4 flex justify-center">
-                  <img src={medicine.qrData} alt={`QR code for ${medicine.name}`} className="w-40 h-40 object-contain" />
+                  <img src={product.qrData} alt={`QR code for ${product.name}`} className="w-40 h-40 object-contain" />
                 </div>
 
                 <div className="flex space-x-2 mt-auto">
                   <button
-                    onClick={() => handleDownload(medicine)}
+                    onClick={() => handleDownload(product)}
                     className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-lg font-medium transition-colors"
                   >
                     <Download className="w-4 h-4" /> Download
                   </button>
                   <button
-                    onClick={() => handlePrint(medicine)}
+                    onClick={() => handlePrint(product)}
                     className="flex-1 px-4 py-2 border border-pink-600 text-pink-600 hover:bg-pink-50 rounded-lg font-medium transition-colors"
                   >
                     Print
